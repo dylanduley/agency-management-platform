@@ -1,11 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
 import { Bell, ChevronDown, FileClock, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, Ticket } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { policies, tickets } from '../data/mock';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/cn';
-import { useNotifications } from '../lib/notifications';
+import { timeAgo } from '../lib/format';
+import { markAllNotificationsRead, markNotificationRead, useNotifications } from '../lib/notifications';
 import { Avatar } from './ui';
 
 function Counter({ to, icon: Icon, label, value }: { to: string; icon: LucideIcon; label: string; value: number }) {
@@ -22,37 +23,15 @@ function Counter({ to, icon: Icon, label, value }: { to: string; icon: LucideIco
   );
 }
 
-function NotificationBell({ unread }: { unread: number }) {
-  return (
-    <Link
-      to="/notifications"
-      title={unread ? `${unread} unread notifications` : 'Notifications'}
-      aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
-      className="relative rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-    >
-      <Bell size={18} strokeWidth={1.8} />
-      {unread > 0 && (
-        <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white">
-          {unread > 9 ? '9+' : unread}
-        </span>
-      )}
-    </Link>
-  );
-}
-
-function AccountMenu() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const [open, setOpen] = useState(false);
+function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
-
   useEffect(() => {
     if (!open) return;
     const onClick = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+      if (ref.current && !ref.current.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') close();
     };
     document.addEventListener('mousedown', onClick);
     document.addEventListener('keydown', onKey);
@@ -60,7 +39,116 @@ function AccountMenu() {
       document.removeEventListener('mousedown', onClick);
       document.removeEventListener('keydown', onKey);
     };
-  }, [open]);
+  }, [open, close]);
+  return ref;
+}
+
+function NotificationsMenu() {
+  const { items, unread } = useNotifications();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [menuTop, setMenuTop] = useState(0);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
+
+  const toggle = () => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (rect) setMenuTop(rect.bottom + 8);
+    setOpen((o) => !o);
+  };
+
+  const openItem = (id: string, to?: string) => {
+    markNotificationRead(id);
+    if (to) {
+      setOpen(false);
+      navigate(to);
+    }
+  };
+
+  return (
+    <div ref={ref} className="sm:relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={toggle}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        title={unread ? `${unread} unread notifications` : 'Notifications'}
+        aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'}
+        className={cn(
+          'relative rounded-md p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+          open && 'bg-slate-100 text-slate-900',
+        )}
+      >
+        <Bell size={18} strokeWidth={1.8} />
+        {unread > 0 && (
+          <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand-600 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white">
+            {unread > 9 ? '9+' : unread}
+          </span>
+        )}
+      </button>
+
+      {open && (
+        <div aria-hidden onClick={close} className="fixed inset-0 z-40 bg-slate-900/20 sm:hidden" />
+      )}
+      {open && (
+        <div
+          role="menu"
+          aria-label="Notifications"
+          style={{ '--menu-top': `${menuTop}px` } as CSSProperties}
+          className="fixed inset-x-3 top-(--menu-top) z-50 flex max-h-[calc(100dvh-var(--menu-top)-12px)] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-full sm:mt-2 sm:max-h-none sm:w-96 sm:shadow-lg"
+        >
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-3">
+            <p className="text-sm font-semibold text-ink">
+              Notifications
+              {unread > 0 && <span className="ml-1.5 font-normal text-slate-500">· {unread} unread</span>}
+            </p>
+            <button
+              type="button"
+              onClick={markAllNotificationsRead}
+              disabled={!unread}
+              className="text-xs font-medium text-brand-700 hover:text-brand-900 disabled:cursor-default disabled:text-slate-400"
+            >
+              Mark all as read
+            </button>
+          </div>
+          <ul className="min-h-0 divide-y divide-slate-100 overflow-y-auto overscroll-contain sm:max-h-96">
+            {items.map((n) => (
+              <li key={n.id}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => openItem(n.id, n.to)}
+                  className={cn(
+                    'flex w-full gap-3 px-4 py-3 text-left transition-colors hover:bg-slate-50',
+                    !n.read && 'bg-brand-50/60 hover:bg-brand-50',
+                  )}
+                >
+                  <span
+                    className={cn('mt-1.5 h-2 w-2 shrink-0 rounded-full', n.read ? 'bg-transparent' : 'bg-brand-600')}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block text-sm text-ink', !n.read && 'font-semibold')}>{n.title}</span>
+                    <span className="mt-0.5 block text-sm text-slate-600">{n.body}</span>
+                    <span className="mt-1 block text-xs text-slate-400">{timeAgo(n.time)}</span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AccountMenu() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  const ref = useDismiss(open, close);
 
   if (!user) return null;
 
@@ -156,7 +244,6 @@ export function Topbar({
 
   const inUnderwriting = policies.filter((p) => p.status === 'Underwriting').length;
   const openTickets = tickets.filter((t) => t.status !== 'Resolved').length;
-  const { unread } = useNotifications();
 
   return (
     <header className="flex h-12 shrink-0 items-center gap-2 border-b border-slate-200 bg-white px-3 sm:gap-4 sm:px-5">
@@ -195,7 +282,7 @@ export function Topbar({
         <Counter to="/policies?status=Underwriting" icon={FileClock} label="Policies in underwriting" value={inUnderwriting} />
         <Counter to="/tickets" icon={Ticket} label="Open tickets" value={openTickets} />
         </div>
-        <NotificationBell unread={unread} />
+        <NotificationsMenu />
         <span className="mx-1.5 h-5 w-px bg-slate-200 sm:mx-2" />
         <AccountMenu />
       </div>

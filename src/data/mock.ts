@@ -87,6 +87,7 @@ interface Notification {
   body: string;
   time: Date;
   read: boolean;
+  to?: string;
 }
 
 export interface Release {
@@ -348,6 +349,7 @@ export const notifications: Notification[] = [
     body: `${underwritingPolicy.id} for ${clientName(underwritingPolicy.clientId)} is now with underwriting.`,
     time: hoursAgo(1),
     read: false,
+    to: `/clients/${underwritingPolicy.clientId}`,
   },
   {
     id: 'n2',
@@ -355,6 +357,7 @@ export const notifications: Notification[] = [
     body: `${urgentTicket.id}: ${urgentTicket.subject} (${clientName(urgentTicket.clientId)}).`,
     time: hoursAgo(3),
     read: false,
+    to: '/tickets',
   },
   {
     id: 'n3',
@@ -362,6 +365,7 @@ export const notifications: Notification[] = [
     body: 'Your agency production summary for last month is available under Reports.',
     time: daysAgo(1),
     read: true,
+    to: '/business',
   },
   {
     id: 'n4',
@@ -369,6 +373,7 @@ export const notifications: Notification[] = [
     body: 'Two agents have state licenses expiring in the next 60 days.',
     time: daysAgo(2),
     read: true,
+    to: '/agents',
   },
   {
     id: 'n5',

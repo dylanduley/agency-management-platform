@@ -110,11 +110,6 @@ const TOPICS: Record<string, HelpTopic> = {
       { title: 'Assignee', body: 'Tickets go to the client’s agent by default.' },
     ],
   },
-  notifications: {
-    title: 'Notifications',
-    intro: 'Updates about policies, tickets and your agency.',
-    tips: [{ title: 'Read status', body: 'Unread items are highlighted. Use "Mark all as read" to clear the badge on the bell.' }],
-  },
   production: {
     title: 'Reports · Production',
     intro: 'How much business the agency is writing and where it comes from.',
@@ -174,7 +169,6 @@ export function helpFor(pathname: string, search: string): HelpTopic {
   if (pathname.startsWith('/claims')) return TOPICS.claims;
   if (pathname.startsWith('/agents')) return TOPICS.agents;
   if (pathname.startsWith('/tickets')) return TOPICS.tickets;
-  if (pathname.startsWith('/notifications')) return TOPICS.notifications;
   if (pathname.startsWith('/business')) {
     const tab = new URLSearchParams(search).get('tab');
     if (tab === 'carriers') return TOPICS.carriers;

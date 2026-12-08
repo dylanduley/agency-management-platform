@@ -10,7 +10,6 @@ import Clients from './pages/Clients';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import NotFound from './pages/NotFound';
-import Notifications from './pages/Notifications';
 import Policies from './pages/Policies';
 import Renewals from './pages/Renewals';
 import Settings from './pages/Settings';
@@ -42,7 +41,6 @@ export default function App() {
         <Route path="claims" element={<Claims />} />
         <Route path="agents" element={<Agents />} />
         <Route path="tickets" element={<Tickets />} />
-        <Route path="notifications" element={<Notifications />} />
         <Route path="business" element={<Business />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<NotFound />} />

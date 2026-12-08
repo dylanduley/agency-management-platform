@@ -130,7 +130,7 @@ export function Sidebar({
           </button>
         </div>
 
-        <nav className="mt-2 flex-1 space-y-1.5 overflow-y-auto px-2.5 py-1" aria-label="Main">
+        <nav className="mt-2 flex-1 space-y-1.5 overflow-y-auto overflow-x-hidden px-2.5 py-1" aria-label="Main">
           {MAIN.map((item) => (
             <SidebarLink key={item.to} item={item} collapsed={collapsed} />
           ))}

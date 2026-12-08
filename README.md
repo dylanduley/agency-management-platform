@@ -19,7 +19,7 @@ A front-end demo of an agency management platform for a **fictional** insurance 
 - **Reports**: production by product and region, fictional carrier appointments, and monthly commission statements.
 - **Settings**: profile, notification preferences, agency details and security.
 - **Help window** that follows the page you're on and can be dragged anywhere (press `?`).
-- A collapsible sidebar that remembers your choice, a global search you can open by pressing `/`, and notifications.
+- A collapsible sidebar that remembers your choice, a global search you can open by pressing `/`, and a notifications dropdown.
 
 ## Tech stack
 

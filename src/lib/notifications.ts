@@ -11,6 +11,12 @@ function subscribe(listener: () => void) {
   };
 }
 
+export function markNotificationRead(id: string) {
+  if (readIds.has(id)) return;
+  readIds = new Set(readIds).add(id);
+  listeners.forEach((l) => l());
+}
+
 export function markAllNotificationsRead() {
   readIds = new Set(notifications.map((n) => n.id));
   listeners.forEach((l) => l());

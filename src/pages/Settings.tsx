@@ -1,7 +1,7 @@
 import { CircleCheck, Laptop, LogOut, Smartphone } from 'lucide-react';
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
-import { Avatar, Button, Card, CardHeader, FormField, inputClass, PageHeader, Switch, Tabs } from '../components/ui';
+import { Avatar, Button, Card, CardHeader, FormField, inputBase, inputClass, PageHeader, Switch, Tabs } from '../components/ui';
 import { BRAND } from '../config/brand';
 import { useAuth } from '../lib/auth';
 import { cn } from '../lib/cn';
@@ -268,7 +268,7 @@ function SecurityTab() {
             <select
               value={timeout}
               onChange={(e) => setTimeoutValue(e.target.value)}
-              className={cn(inputClass, 'w-36 shrink-0')}
+              className={cn(inputBase, 'w-36 shrink-0')}
               aria-label="Automatic sign-out"
             >
               {['15 minutes', '30 minutes', '1 hour', '4 hours'].map((t) => (
@@ -299,7 +299,7 @@ function SecurityTab() {
                   <p className="text-xs text-slate-500">{s.detail}</p>
                 </div>
                 {s.current ? (
-                  <span className="text-xs font-medium text-emerald-700">Current</span>
+                  <span className="px-3.5 py-2 text-sm font-medium text-emerald-700">Current</span>
                 ) : (
                   <Button
                     variant="ghost"
@@ -328,7 +328,7 @@ export default function Settings() {
     <>
       <PageHeader title="Settings" description="Your profile, notifications and agency preferences" />
       <Tabs tabs={TABS} value={tab} onChange={setTab} />
-      <div className="mt-5 max-w-3xl">
+      <div className="mt-5">
         {tab === 'profile' && <ProfileTab />}
         {tab === 'notifications' && <NotificationsTab />}
         {tab === 'agency' && <AgencyTab />}
