@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ButtonHTMLAttributes, PointerEvent, ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { initials } from '../lib/format';
 
@@ -336,17 +336,23 @@ export function Tabs<T extends string>({
 }
 
 export function TableScroll({ children }: { children: ReactNode }) {
+  const scrollerId = useId();
   const ref = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ left: false, right: false });
+  const trackRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ startX: number; startScroll: number } | null>(null);
+  const [bar, setBar] = useState({ visible: false, size: 1, progress: 0 });
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const update = () =>
-      setEdges({
-        left: el.scrollLeft > 1,
-        right: el.scrollLeft + el.clientWidth < el.scrollWidth - 1,
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setBar({
+        visible: max > 1,
+        size: el.scrollWidth ? el.clientWidth / el.scrollWidth : 1,
+        progress: max > 0 ? el.scrollLeft / max : 0,
       });
+    };
     update();
     el.addEventListener('scroll', update, { passive: true });
     const ro = new ResizeObserver(update);
@@ -358,38 +364,74 @@ export function TableScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  const scrollBy = (dir: 1 | -1) => {
+  const scrollToTrackPoint = (clientX: number) => {
     const el = ref.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.7, behavior: 'smooth' });
+    const track = trackRef.current;
+    if (!el || !track) return;
+    const rect = track.getBoundingClientRect();
+    const thumb = rect.width * bar.size;
+    const ratio = Math.min(1, Math.max(0, (clientX - rect.left - thumb / 2) / (rect.width - thumb)));
+    el.scrollTo({ left: ratio * (el.scrollWidth - el.clientWidth), behavior: 'smooth' });
   };
 
-  const arrow =
-    'absolute top-1.5 z-10 grid h-8 w-8 place-items-center rounded-full border border-slate-200 bg-white text-brand-700 shadow-md transition-opacity hover:bg-brand-50';
+  const onThumbDown = (e: PointerEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    const el = ref.current;
+    if (!el) return;
+    drag.current = { startX: e.clientX, startScroll: el.scrollLeft };
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onThumbMove = (e: PointerEvent<HTMLDivElement>) => {
+    const el = ref.current;
+    const track = trackRef.current;
+    if (!drag.current || !el || !track) return;
+    const scale = el.scrollWidth / track.getBoundingClientRect().width;
+    el.scrollLeft = drag.current.startScroll + (e.clientX - drag.current.startX) * scale;
+  };
+
+  const endDrag = () => {
+    drag.current = null;
+  };
 
   return (
-    <div className="relative">
-      <div ref={ref} className="table-scroll overflow-x-auto overscroll-x-contain">
+    <div>
+      <div
+        ref={ref}
+        id={scrollerId}
+        tabIndex={bar.visible ? 0 : undefined}
+        className="table-scroll overflow-x-auto overscroll-x-contain outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-300"
+      >
         {children}
       </div>
 
-      <button
-        type="button"
-        onClick={() => scrollBy(-1)}
-        aria-label="Scroll table left"
-        tabIndex={edges.left ? 0 : -1}
-        className={cn(arrow, 'left-2', edges.left ? 'opacity-100' : 'pointer-events-none opacity-0')}
-      >
-        <ChevronLeft size={16} />
-      </button>
-      <button
-        type="button"
-        onClick={() => scrollBy(1)}
-        aria-label="Scroll table right"
-        tabIndex={edges.right ? 0 : -1}
-        className={cn(arrow, 'right-2', edges.right ? 'opacity-100' : 'pointer-events-none opacity-0')}
-      >
-        <ChevronRight size={16} />
-      </button>
+      {bar.visible && (
+        <div className="border-t border-slate-100 px-4 py-2.5">
+          <div
+            ref={trackRef}
+            role="scrollbar"
+            aria-controls={scrollerId}
+            aria-orientation="horizontal"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(bar.progress * 100)}
+            onPointerDown={(e) => scrollToTrackPoint(e.clientX)}
+            className="relative h-2 cursor-pointer rounded-full bg-slate-100"
+          >
+            <div
+              onPointerDown={onThumbDown}
+              onPointerMove={onThumbMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              style={{
+                width: `${bar.size * 100}%`,
+                left: `${bar.progress * (1 - bar.size) * 100}%`,
+              }}
+              className="absolute inset-y-0 cursor-grab touch-none rounded-full bg-brand-300 transition-colors hover:bg-brand-400 active:cursor-grabbing active:bg-brand-500"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

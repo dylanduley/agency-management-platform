@@ -27,23 +27,9 @@ body {
   background-position: center;
 }
 
+.table-scroll {
+  scrollbar-width: none;
+}
 .table-scroll::-webkit-scrollbar {
-  height: 10px;
-}
-.table-scroll::-webkit-scrollbar-track {
-  background: var(--color-slate-100);
-}
-.table-scroll::-webkit-scrollbar-thumb {
-  background: var(--color-brand-200);
-  border-radius: 9999px;
-  border: 2px solid var(--color-slate-100);
-}
-.table-scroll::-webkit-scrollbar-thumb:hover {
-  background: var(--color-brand-300);
-}
-@supports not selector(::-webkit-scrollbar) {
-  .table-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-brand-300) var(--color-slate-100);
-  }
+  display: none;
 }

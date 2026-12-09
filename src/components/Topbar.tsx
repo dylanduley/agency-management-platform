@@ -27,16 +27,16 @@ function useDismiss(open: boolean, close: () => void) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!open) return;
-    const onClick = (e: MouseEvent) => {
+    const onPointerDown = (e: PointerEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) close();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close();
     };
-    document.addEventListener('mousedown', onClick);
+    document.addEventListener('pointerdown', onPointerDown);
     document.addEventListener('keydown', onKey);
     return () => {
-      document.removeEventListener('mousedown', onClick);
+      document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('keydown', onKey);
     };
   }, [open, close]);
@@ -89,9 +89,6 @@ function NotificationsMenu() {
         )}
       </button>
 
-      {open && (
-        <div aria-hidden onClick={close} className="fixed inset-0 z-40 bg-slate-900/20 sm:hidden" />
-      )}
       {open && (
         <div
           role="menu"
