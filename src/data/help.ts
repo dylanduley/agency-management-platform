@@ -6,9 +6,9 @@ interface HelpTopic {
 }
 
 const TOPICS: Record<string, HelpTopic> = {
-  dashboard: {
+  overview: {
     title: 'Overview',
-    intro: 'Your daily overview of the agency: shortcuts, key numbers and recent trends.',
+    intro: 'Shortcuts, key numbers and recent trends for the agency.',
     tips: [
       { title: 'Shortcut cards', body: 'Each card shows a live count for that area. Click one to jump straight there.' },
       {
@@ -17,23 +17,23 @@ const TOPICS: Record<string, HelpTopic> = {
       },
       {
         title: 'Production Trends',
-        body: 'Compares premiums written with claims paid for the last 12 months. Loss ratio is claims ÷ premiums — lower is better.',
+        body: 'Compares premiums written with claims paid for the last 12 months. Loss ratio is claims divided by premiums. Lower is better.',
       },
-      { title: 'Release Notes', body: 'Recent product updates. Check here after a release to see what changed.' },
+      { title: 'Release Notes', body: 'What changed in recent releases.' },
     ],
   },
-  admin: {
+  approvals: {
     title: 'Approvals',
     intro: 'Review business waiting on a decision and see who is on your team.',
     tips: [
       {
         title: 'Underwriting queue',
-        body: 'Lists the newest pending and in-underwriting policies. Approve or decline each one — in this demo, decisions reset when you refresh.',
+        body: 'Lists the newest pending and in-underwriting policies. Approve or decline each one. Decisions reset when you refresh.',
       },
       { title: 'Team', body: 'Every agent with their title, region and status. "View all" opens the full Team page.' },
     ],
   },
-  security: {
+  activity: {
     title: 'Activity Log',
     intro: 'An audit trail of sign-ins and sensitive actions across the agency.',
     tips: [
@@ -55,11 +55,11 @@ const TOPICS: Record<string, HelpTopic> = {
   },
   clientDetail: {
     title: 'Client profile',
-    intro: 'Everything about one client in one place.',
+    intro: 'Contact details, policies, tickets and notes for a single client.',
     tips: [
       { title: 'Policies', body: 'All of the client’s policies with coverage, premium, beneficiary and renewal date.' },
       { title: 'Service tickets', body: 'Requests this client has opened and where each one stands.' },
-      { title: 'Notes', body: 'Add notes from calls and meetings. In this demo, notes last until you refresh.' },
+      { title: 'Notes', body: 'Add notes from calls and meetings. Notes reset when you refresh.' },
     ],
   },
   policies: {
@@ -76,10 +76,10 @@ const TOPICS: Record<string, HelpTopic> = {
   },
   renewals: {
     title: 'Renewals',
-    intro: 'Active policies reaching their anniversary soon — a chance to check in, review coverage and prevent lapses.',
+    intro: 'Active policies coming up on their anniversary. A good time to contact the client and review their coverage.',
     tips: [
       { title: 'Time window', body: 'Switch between the next 30, 60 and 90 days. Renewals are grouped by month, soonest first.' },
-      { title: 'Outreach', body: 'Move each renewal from Not contacted → Contacted → Reviewed as you work it. In this demo, progress resets on refresh.' },
+      { title: 'Outreach', body: 'Move each renewal from Not contacted → Contacted → Reviewed as you work it. Progress resets when you refresh.' },
       { title: 'Needs attention', body: 'Renewals within 14 days that nobody has contacted yet are highlighted in red.' },
     ],
   },
@@ -94,7 +94,7 @@ const TOPICS: Record<string, HelpTopic> = {
   },
   agents: {
     title: 'Team',
-    intro: 'Your team’s production at a glance.',
+    intro: 'Production numbers for each agent.',
     tips: [
       { title: 'Ranking', body: 'Agents are ranked by annual premium from their active policies.' },
       { title: 'Licenses', body: 'The state tags show where each agent is licensed to sell.' },
@@ -140,7 +140,7 @@ const TOPICS: Record<string, HelpTopic> = {
     title: 'Settings',
     intro: 'Your profile, notification preferences, agency details and security.',
     tips: [
-      { title: 'Saving', body: 'Each tab has its own Save button. In this demo, changes last until you refresh.' },
+      { title: 'Saving', body: 'Each tab has its own Save button. Changes reset when you refresh.' },
       { title: 'Profile', body: 'Changing your name or email updates the account menu right away.' },
       { title: 'Notifications', body: 'Turn each type on or off separately for email and in-app.' },
     ],
@@ -158,9 +158,9 @@ const TOPICS: Record<string, HelpTopic> = {
 export function helpFor(pathname: string, search: string): HelpTopic {
   if (pathname === '/') {
     const tab = new URLSearchParams(search).get('tab');
-    if (tab === 'approvals') return TOPICS.admin;
-    if (tab === 'activity') return TOPICS.security;
-    return TOPICS.dashboard;
+    if (tab === 'approvals') return TOPICS.approvals;
+    if (tab === 'activity') return TOPICS.activity;
+    return TOPICS.overview;
   }
   if (pathname.startsWith('/clients/')) return TOPICS.clientDetail;
   if (pathname.startsWith('/clients')) return TOPICS.clients;

@@ -7,7 +7,7 @@ import { formatDate, money } from '../../lib/format';
 
 type Decision = 'Approved' | 'Declined';
 
-export default function AdminTab() {
+export default function ApprovalsTab() {
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
 
   const queue = policies

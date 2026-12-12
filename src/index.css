@@ -22,7 +22,7 @@ body {
 
 .login-bg {
   background-color: #8b7cf6;
-  background-image: url("/login-bg.jpg");
+  background-image: url("./assets/login-bg.jpg");
   background-size: cover;
   background-position: center;
 }
@@ -30,6 +30,7 @@ body {
 .table-scroll {
   scrollbar-width: none;
 }
+
 .table-scroll::-webkit-scrollbar {
   display: none;
 }

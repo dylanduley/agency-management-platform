@@ -239,7 +239,7 @@ const TICKET_SUBJECTS: [string, string][] = [
   ['Request for APS from physician', 'Underwriting'],
   ['Term conversion option inquiry', 'Conversion'],
   ['Loan against cash value', 'Policy service'],
-  ['Lapse notice — reinstatement request', 'Policy service'],
+  ['Reinstatement after lapse', 'Policy service'],
   ['Death claim paperwork', 'Claims'],
   ['Question about adding a rider', 'General'],
 ];

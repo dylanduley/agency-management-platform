@@ -112,7 +112,7 @@ function Legend({ color, label }: { color: string; label: string }) {
 const PREMIUM_COLOR = '#3f30a3';
 const CLAIMS_COLOR = '#a5a8fc';
 
-export default function DashboardTab() {
+export default function OverviewTab() {
   const stats = portfolioStats();
 
   const totalPremiums = monthly.reduce((s, m) => s + m.premiums, 0);

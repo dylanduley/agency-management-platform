@@ -20,7 +20,6 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   end?: boolean;
-  badge?: number;
 }
 
 const MAIN: NavItem[] = [
@@ -52,24 +51,11 @@ function SidebarLink({ item, collapsed }: { item: NavItem; collapsed: boolean })
       title={collapsed ? item.label : undefined}
       aria-label={collapsed ? item.label : undefined}
       className={({ isActive }) =>
-        cn(
-          itemClass(collapsed),
-          isActive ? ACTIVE : INACTIVE,
-        )
+cn(itemClass(collapsed), isActive ? ACTIVE : INACTIVE)
       }
     >
-      <span className="relative shrink-0">
-        <Icon size={19} strokeWidth={1.8} />
-        {collapsed && item.badge ? (
-          <span className="absolute -right-1 -top-1 h-2 w-2 rounded-full bg-brand-600 ring-2 ring-white/90" />
-        ) : null}
-      </span>
+      <Icon size={19} strokeWidth={1.8} className="shrink-0" />
       {!collapsed && <span className="flex-1">{item.label}</span>}
-      {!collapsed && item.badge ? (
-        <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-semibold text-brand-800">
-          {item.badge}
-        </span>
-      ) : null}
     </NavLink>
   );
 }

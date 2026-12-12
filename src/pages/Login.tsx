@@ -31,7 +31,7 @@ export default function Login() {
             </div>
 
             <h1 className="mt-10 text-2xl font-semibold tracking-tight text-ink">Explore the demo</h1>
-            <p className="mt-1 text-sm text-slate-600">Step into a fictional insurance agency — no sign-up needed.</p>
+            <p className="mt-1 text-sm text-slate-600">Sign in to a sample insurance agency. No account needed.</p>
 
             <form onSubmit={submit} className="mt-6">
               <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-xs">
@@ -54,7 +54,7 @@ export default function Login() {
 
               <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-slate-500">
                 <Info size={14} className="shrink-0 text-brand-500" />
-                No real accounts — this is a portfolio demo.
+                Portfolio project. All data is fictional.
               </p>
             </form>
           </div>

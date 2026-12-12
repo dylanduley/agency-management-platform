@@ -34,7 +34,7 @@ export default function Tickets() {
           </div>
         </div>
         {rows.length === 0 ? (
-          <EmptyState title="No tickets here" description="Nice — nothing in this queue." />
+          <EmptyState title="No tickets here" description="Nothing in this queue." />
         ) : (
           <TableScroll>
             <table className="w-full">

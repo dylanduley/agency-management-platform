@@ -5,7 +5,7 @@ import { formatDateTime } from '../../lib/format';
 
 type Filter = 'All' | Severity;
 
-export default function SecurityTab() {
+export default function ActivityTab() {
   const [filter, setFilter] = useState<Filter>('All');
 
   const count = (s: Severity) => securityEvents.filter((e) => e.severity === s).length;

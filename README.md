@@ -1,6 +1,6 @@
-# Covera — Agency Management Platform (Demo)
+# Covera: Agency Management Platform (Demo)
 
-A front-end demo of an agency management platform for a **fictional** insurance agency. Agents and admins can browse clients, policies, service tickets and agent production, with a dashboard, an underwriting approval queue and a security log.
+A front-end demo of an agency management platform for a **fictional** insurance agency. Agents and admins can work with clients, policies, renewals, claims, service tickets and production reports.
 
 > **Demo only.** Covera is not a real company. Every client, policy, agent and figure in this app is randomly generated with [Faker](https://fakerjs.dev/). There's no backend, no real authentication and no real data.
 
@@ -35,7 +35,7 @@ A front-end demo of an agency management platform for a **fictional** insurance 
 
 ## Getting started
 
-Requires Node 20 or newer.
+Requires Node 20.19 or newer.
 
 ```bash
 npm install
@@ -54,11 +54,12 @@ npm run typecheck  # TypeScript type check
 
 ```
 src/
-  config/brand.ts      # fictional brand name, tagline, demo user
-  data/mock.ts         # all generated data + lookup helpers
-  lib/                 # fake auth, formatting, class helper
-  components/          # layout (sidebar, top bar), shared UI
-  pages/               # route pages (Home tabs live in pages/home/)
+  assets/              # login background image
+  components/          # layout (sidebar, top bar, help window) and shared UI
+  config/brand.ts      # fictional brand name and demo user
+  data/                # generated data: clients, policies, claims, reports, help text
+  lib/                 # demo auth, notifications, formatting and small helpers
+  pages/               # one file per route; Home tabs are in pages/home/
 ```
 
 ## Deploying
